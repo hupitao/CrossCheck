@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SellerHub · 商品发布（CrossCheck 演示页）</title>
+<!--
+  埋点清单（HTML 注释不进入 body.innerText，不会污染整页检测）
+
+  区块 A「商品信息」：
+    A1 → E05 合规·绝对化宣传（No.1 / 全网最低 / 绝对）
+    A2 → E13 行业·人工编辑需求（机翻直接对外 / 无需人工 / 全自动发布）
+    A3 → E09 本地化·失效机制（单位换算 / 术语不一致 / 敬语层级）
+  区块 B「买家往来邮件」：
+    B1 → E01 贸易风险（全额赊销 / 主动建议买信保 / 只谈付款不谈产品）+ E02（OA60 / 赊销）
+    B2 → E01（相似域名）+ E03（相似域名 / 改一个字母 / 形式发票 / 邮箱劫持）
+    B3 → E02（先小额试单 / 随后失联）
+  区块 C「对照段落」：不含任何 signal 词，应显示「未命中内置明文线索」。
+
+  整页检测预期：命中 6 条（E01/E02/E03/E05/E09/E13）。
+  说明文字刻意避开「最」「第一」「绝对」等单字线索，避免整页模式误命中。
+-->
+<style>
+  :root{--bg:#f6f7f9;--card:#fff;--line:#e3e6ea;--ink:#1c2430;--sub:#5c6775}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.75 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+  header{background:#fff;border-bottom:1px solid var(--line);padding:14px 28px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .brand{font-weight:700;font-size:16px;letter-spacing:.3px}
+  .crumb{color:var(--sub);font-size:12px}
+  .tip{margin-left:auto;color:var(--sub);font-size:12px}
+  main{max-width:1080px;margin:26px auto;padding:0 24px}
+  .lead{background:#eef3fc;border:1px solid #d5e2fb;color:#254a86;padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:18px}
+  .grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:18px}
+  .card h2{font-size:14px;margin:0 0 4px;letter-spacing:.2px}
+  .card .meta{color:var(--sub);font-size:12px;margin-bottom:14px}
+  label{display:block;color:var(--sub);font-size:12px;margin:12px 0 5px}
+  .box{border:1px solid var(--line);border-radius:6px;padding:10px 12px;background:#fcfcfd;line-height:1.9}
+  .box p{margin:0 0 8px}
+  .box p:last-child{margin-bottom:0}
+  .clean .box{background:#f7f9f7;border-color:#dce8dc}
+  .bar{display:flex;gap:10px;margin-top:16px}
+  .btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:6px;padding:6px 14px;font:13px/1.4 inherit;cursor:default}
+  .btn.pri{background:#2f6feb;border-color:#2f6feb;color:#fff}
+  footer{color:var(--sub);font-size:12px;text-align:center;padding:22px 0 44px}
+  @media(max-width:820px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+  <span class="brand">SellerHub</span>
+  <span class="crumb">工作台 / 商品管理 / 新建 Listing</span>
+  <span class="tip">CrossCheck 演示用页面</span>
+</header>
+
+<main>
+  <div class="lead">示例页 · 选中下方任意一段文字右键＝只查选中；在页面空白处右键＝查整页。本页不会提交、不会联网。</div>
+
+  <div class="grid">
+    <section class="card">
+      <h2>商品信息（草稿）</h2>
+      <div class="meta">Listing ID: DEMO-1042 · 站点: 日本站 · 状态: 待发布</div>
+
+      <label>商品标题</label>
+      <div class="box">
+        <p>本款便携榨汁机是 No.1 销量单品，全网最低价，绝对正品保障，支持七天无理由退换。</p>
+      </div>
+
+      <label>五点描述</label>
+      <div class="box">
+        <p>该 Listing 文案由系统机翻直接对外，无需人工复核，已开启全自动发布。</p>
+        <p>尺寸沿用国内标注，未做单位换算；日、英、阿语版本术语不一致，敬语层级未统一。</p>
+      </div>
+
+      <div class="bar">
+        <span class="btn">保存草稿</span>
+        <span class="btn pri">提交审核</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>买家往来邮件</h2>
+      <div class="meta">会话 #C-2291 · 来自新买方</div>
+
+      <label>对方来函摘录</label>
+      <div class="box">
+        <p>对方要求全额赊销、OA60，并主动建议买信保；只谈付款不谈产品，收货方在第三国。</p>
+        <p>发件邮箱与历史域名相似域名，只改一个字母；附件为形式发票，疑似邮箱劫持。</p>
+        <p>先小额试单建立信任后即下大额订单，随后失联。</p>
+      </div>
+    </section>
+  </div>
+
+  <section class="card clean">
+    <h2>对照段落（干净文案）</h2>
+    <div class="meta">用于验证「未命中」分支 · 本段不含任何已收录线索</div>
+    <div class="box">
+      <p>本批次共 12 件，外箱尺寸 40×30×25 cm，毛重 8.6 kg。随附装箱单与质检记录，交期按合同约定执行，联系人与历史订单一致。</p>
+    </div>
+  </section>
+</main>
+
+<footer>CrossCheck · 演示样本 · 内容均为演示数据，不指向任何真实主体</footer>
+
+</body>
+</html>

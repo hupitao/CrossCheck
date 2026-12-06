@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+  body { width:340px; margin:0; padding:14px; font:13px/1.6 system-ui,-apple-system,"Segoe UI","PingFang SC",sans-serif; color:#101828; }
+  h1 { font-size:14px; margin:0 0 4px; }
+  .sub { color:#667085; font-size:11.5px; margin:0 0 12px; }
+  .how { background:#f8f9fc; border:1px solid #e4e7ec; border-radius:7px; padding:10px 12px; font-size:12px; margin-bottom:10px; }
+  .how b { display:block; margin-bottom:4px; color:#344054; }
+  .how ol { margin:0; padding-left:18px; }
+  .how li { margin-bottom:5px; }
+  code { background:#eef1f6; padding:1px 5px; border-radius:4px; font-size:11.5px; }
+  .row { padding:9px 11px; border-radius:7px; margin-bottom:9px; font-size:12px; }
+  .ok { background:#f0fdf4; color:#067647; border:1px solid #abefc6; }
+  .bad { background:#fef3f2; color:#b42318; border:1px solid #fecdca; }
+  .info { background:#f8f9fc; color:#475467; border:1px solid #e4e7ec; }
+  .btn { border:1px solid #d0d5dd; background:#fff; border-radius:6px; padding:5px 10px; cursor:pointer; font:inherit; font-size:12px; margin-right:6px; }
+  .foot { font-size:11px; color:#667085; margin-top:10px; line-height:1.55; }
+</style>
+</head>
+<body>
+  <h1>CrossCheck · 右键检测</h1>
+  <p class="sub">装一次扩展即可，不用改目标系统。</p>
+
+  <div class="how">
+    <b>怎么用（同一个右键菜单项，自动分流）</b>
+    <ol>
+      <li><b>选中一段文字</b> → 右键 → 点「用 CrossCheck 检测」→ 只检测选中的文字</li>
+      <li><b>不选文字</b>，在网页任意处右键 → 点同一项 → 检测<b>本页全部文字</b></li>
+    </ol>
+    结果出现在页面右下角面板；检测范围与字数标在面板底部。
+  </div>
+
+  <div id="out" class="row info">正在检测当前标签页…</div>
+  <div>
+    <button class="btn" id="recheck">重新检测</button>
+    <button class="btn" id="open-demo">打开演示页</button>
+  </div>
+  <div class="foot">
+    <code>chrome://</code> 页面与扩展商店页不可用；菜单只覆盖 <code>http://</code> / <code>https://</code> 页面，本地 <code>file://</code> 页面本轮不会出现菜单。<br>
+    提示不是判决；未命中不等于安全。
+  </div>
+<script src="popup.js"></script>
+</body>
+</html>

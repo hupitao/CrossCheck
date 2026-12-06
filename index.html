@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>管理后台 — CrossCheck</title>
+<link rel="stylesheet" href="assets/app.css?v=20261206b">
+<style>
+  .guide { background:#fff; border:1px solid #e4e7ec; border-left:3px solid #2563eb; border-radius:0 8px 8px 0; padding:12px 16px; margin-bottom:16px; font-size:13px; color:#475467; }
+  .guide summary { cursor:pointer; font-weight:600; color:#101828; list-style:none; }
+  .guide summary::-webkit-details-marker { display:none; }
+  .guide summary::before { content:'\25B8  '; color:#2563eb; }
+  .guide[open] summary::before { content:'\25BE  '; }
+  .guide ol { margin:10px 0 0; padding-left:20px; line-height:1.9; }
+  .guide li b { color:#101828; }
+  .guide code { background:#f2f4f7; padding:1px 5px; border-radius:4px; font-size:12px; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark"></div>
+      <div>
+        <div class="brand-name">出海预审 · CrossCheck</div>
+        <div class="brand-sub">管理后台 / Console</div>
+      </div>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-label">工作区</div>
+      <a class="nav-link" href="#overview" data-view="overview"><span class="nav-dot"></span>概览</a>
+      <a class="nav-link" href="#records" data-view="records"><span class="nav-dot"></span>检测记录</a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-label">资产</div>
+      <a class="nav-link" href="#library" data-view="library"><span class="nav-dot"></span>规则与证据</a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-label">接入</div>
+      <a class="nav-link" href="#integrations" data-view="integrations"><span class="nav-dot"></span>集成与挂载</a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-label">系统</div>
+      <a class="nav-link" href="#settings" data-view="settings"><span class="nav-dot"></span>设置</a>
+    </div>
+
+    <div class="sidebar-foot">
+      提示不是判决。检查结果只作参考，不自动拦截发布；判断权始终留给人。
+    </div>
+  </aside>
+
+  <div class="main-col">
+    <header class="appbar">
+      <div class="crumb">CrossCheck / <b id="crumb-current">概览</b></div>
+      <div class="appbar-right">
+        <span class="env-chip" id="env-chip">本地规则 · 可直接使用</span>
+        <a class="btn sm" href="downloads/crosscheck-extension.zip" download="crosscheck-extension.zip" title="下载后解压，在 Chrome 扩展页加载已解压的扩展程序">下载浏览器插件</a>
+        <a class="btn primary sm" href="inspector/demo-host.html" target="_blank" rel="noopener">打开检查面板演示</a>
+      </div>
+    </header>
+
+    <main class="content">
+
+      <section class="view" data-view="overview">
+        <div class="page-head">
+          <div class="eyebrow">Workspace / 01</div>
+          <h1>概览</h1>
+          <p>看状态与复盘，不在这里做检查。检查发生在你正在编辑文案的那个页面里。</p>
+        </div>
+
+        <div class="notice brand">
+          本项目分为用户插件端和管理后台。此页面为管理后台，插件及演示页面请点击右上角去下载或体验。
+        </div>
+
+        <details class="guide" open>
+          <summary>第一次使用？按这三步走（点标题可收起）</summary>
+          <ol>
+            <li><b>先体验检测</b>：点右上角「打开检查面板演示」，在演示页改文案或直接点「提交前检查」；右下角面板给出命中卡片，展开可看为什么提示、相反观点、出处与适用边界。</li>
+            <li><b>装到自己的浏览器</b>：点右上角「下载浏览器插件」，解压后在 Chrome 打开 <code>chrome://extensions</code> → 开启开发者模式 → 「加载已解压的扩展程序」→ 选解压后的文件夹。之后在任意 http/https 网页<b>选中文字右键</b>只查选中内容，<b>不选直接右键</b>查整页。</li>
+            <li><b>看规则与资料</b>：用左侧导航查看「规则与证据」「检测记录」「集成与挂载」「设置」。</li>
+          </ol>
+        </details>
+
+        <div class="grid-3" id="overview-metrics"></div>
+
+        <div class="card" style="margin-top:16px">
+          <h2>主流程（1–2 步可达）</h2>
+          <p class="sub">不需要复制、不需要切换标签页。</p>
+          <div class="row">
+            <span class="tag info">1 在目标页面选中文字</span>
+            <span class="tag">→ 检查面板给出命中</span>
+            <span class="tag">→ 展开证据与相反观点</span>
+            <span class="tag">→ 人判：采纳 / 忽略 / 待定</span>
+          </div>
+          <div class="row" style="margin-top:14px">
+            <a class="btn primary" href="inspector/demo-host.html" target="_blank" rel="noopener">看真实场景演示</a>
+            <a class="btn" href="#integrations">查看挂载方式</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>最近判定</h2>
+          <p class="sub">数据来自检查面板写入的本地记录；无数据时显示空态。</p>
+          <div id="overview-recent"></div>
+        </div>
+      </section>
+
+      <section class="view" data-view="records">
+        <div class="page-head">
+          <div class="eyebrow">Workspace / 02</div>
+          <h1>检测记录</h1>
+          <p>每一次人判都留痕：命中线索、规则版本、判定结果、时间。本地优先存储。</p>
+        </div>
+        <div class="card">
+          <div class="row" style="justify-content:space-between;margin-bottom:12px">
+            <span class="sub" id="records-count" style="margin:0"></span>
+            <button class="btn sm" id="btn-clear-records">清空本地记录</button>
+          </div>
+          <div id="records-area"></div>
+        </div>
+      </section>
+
+      <section class="view" data-view="library">
+        <div class="page-head">
+          <div class="eyebrow">Assets / 03</div>
+          <h1>规则与证据</h1>
+          <p>统一卡片 schema：每条都给风险类型、命中线索、为什么、相反观点、出处、证据等级、可核查性与边界。</p>
+        </div>
+        <div class="notice">
+          规则库现有 <span id="lib-count" class="mono"></span>。每条规则都写明命中线索、为什么、相反观点、出处与适用边界；证据卡只提供背景与出处，不参与检测触发。标「未核实 / 二手 / 仅作线索」的条目不进可核查结果。
+        </div>
+        <div class="card">
+          <h2>可命中的规则卡</h2>
+          <p class="sub">统一 schema：命中线索 / 为什么 / 相反观点 / 出处 / 等级 / 边界。字段顺序全站一致。</p>
+          <div id="library-rules"></div>
+        </div>
+        <div class="card">
+          <h2>场景手册（6 类 SOP）</h2>
+          <p class="sub">按风险类型组织，便于按场景查阅。</p>
+          <div id="library-sops"></div>
+        </div>
+        <div class="card">
+          <h2>证据卡（15 条）</h2>
+          <p class="sub">只作出处与背景，不参与匹配。无有效 URL 的一律标「未核实」。</p>
+          <div id="library-evidence"></div>
+        </div>
+      </section>
+
+      <section class="view" data-view="integrations">
+        <div class="page-head">
+          <div class="eyebrow">Connect / 04</div>
+          <h1>集成与挂载</h1>
+          <p>真实用户场景在这里：把检查放进发布动作发生的地方，而不是把文案搬过来。</p>
+        </div>
+        <div class="notice">
+          <b>★ 主入口：浏览器扩展右键菜单（装一次，不改目标系统）</b><br>
+          ① <b>选中一段文字</b> → 右键 → 点「用 CrossCheck 检测」→ 只查选中文字；
+          ② <b>不选文字</b>、网页任意处右键 → 点同一项 → 查本页全部文字。<br>
+          一个菜单项按 <code>selectionText</code> 自动分流。面板平时隐藏，点菜单才出现。不需要目标系统配合，用户装一次即可。
+        </div>
+        <div class="notice warn">
+          <b>使用边界：</b>扩展需在本地 Chrome 加载（未上架应用商店）；右键菜单覆盖 http / https 页面；检查结果是<b>提示，不是判决</b>，不自动拦截发布。
+        </div>
+
+        <div class="notice">
+          <b>A / B 双模式：</b><br>
+          <b>A · 手动检查</b> —— 右键菜单触发就是 A 的一次检查；也可选中文字后点面板按钮。零适配、任何网页可用；提交前不会自动检查。<br>
+          <b>B · 提交前自动</b> —— 监听目标页的「发布 / 提交」入口，动作发生前自动跑检查。B 需要脚本常驻页面：探测不到编辑框或提交入口时，会<b>明确标出「未生效」</b>，绝不静默跳过；状态行始终写明「最近一次提交有没有被检查」。可选「命中时阻止提交」，默认关。
+        </div>
+        <div class="row" style="margin-bottom:16px">
+          <a class="btn sm primary" href="inspector/demo-host.html" target="_blank" rel="noopener">演示：B 生效</a>
+          <a class="btn sm" href="inspector/no-submit-demo.html" target="_blank" rel="noopener">演示：B 不生效</a>
+        </div>
+
+        <div class="grid-2">
+          <div class="integration">
+            <h3>① 下载与安装插件</h3>
+            <p>点右上角「下载浏览器插件」，或<a href="downloads/crosscheck-extension.zip" download="crosscheck-extension.zip">直接下载插件包</a>。解压后在 Chrome 打开 <code>chrome://extensions</code> → 开启开发者模式 → 「加载已解压的扩展程序」→ 选解压后的文件夹。</p>
+            <p>插件为本地加载，未上架应用商店；右键菜单覆盖 http / https 页面。安装后无需改动任何目标系统。</p>
+            <span class="tag info">主入口 · 装一次即可</span>
+          </div>
+          <div class="integration">
+            <h3>② 书签脚本</h3>
+            <p>不想装扩展时，选中任意网页文字后点书签。脚本自包含，不依赖外部加载。</p>
+            <div class="row">
+              <button class="btn sm" id="btn-bookmarklet">生成书签脚本</button>
+              <button class="btn sm" id="btn-copy-bookmarklet">复制</button>
+            </div>
+            <div class="snippet" id="bookmarklet-snippet" style="margin-top:10px">点「生成书签脚本」后显示。</div>
+          </div>
+          <div class="integration">
+            <h3>③ 对外 HTTP API</h3>
+            <p>供邮件网关脚本、IM bot、ERP/CRM 定时任务调用，提供 <code>POST /api/check</code> 与 <code>GET /api/rules</code> 两个接口。由后端服务承担规则加载与记录落库。</p>
+            <span class="tag info">可选接入</span>
+          </div>
+          <div class="integration">
+            <h3>④ 数据落地</h3>
+            <p>判定记录默认存本地；可配置 CSV / 飞书多维表格 / Webhook，也可落到 SQLite 或飞书多维表格由后端统一管理。</p>
+          </div>
+          <div class="integration">
+            <h3>⑤ ★ 主入口：浏览器扩展右键菜单</h3>
+            <p>装一次扩展，不改目标系统、不做平台适配。<code>extension/</code> 是 MV3 壳子：<code>background.js</code> 注册右键菜单并按 <code>selectionText</code> 分流，<code>content.js</code> 在 ISOLATED world 收消息、取整页文字（排除面板自身文字）、唤起面板；核心脚本不往宿主 <code>window</code> 挂东西。popup 显示「本页是否就绪」。</p>
+            <p><b>不装扩展的替代方式</b>：书签脚本（只能手动查，规则需内联），或由外部系统直接调用 HTTP API。</p>
+            <p>加载：下载插件包并解压 → Chrome → <code>chrome://extensions</code> → 开发者模式 → 加载已解压的扩展程序 → 选解压后的文件夹 → 打开普通网页右键试试。菜单只覆盖 <code>http/https</code>；改过扩展代码后点卡片上的「重新加载」（最稳：移除后重新加载）。</p>
+            <span class="tag">需本机加载</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" data-view="settings">
+        <div class="page-head">
+          <div class="eyebrow">System / 05</div>
+          <h1>设置</h1>
+          <p>先选接入方案（模型本地/云端 · 规则库本地/云端），再按对象分 5 组。每个字段都写清：填什么、不填会怎样、怎么验证生效、凭证走向。</p>
+        </div>
+        <div class="notice">
+          <b>开箱可用：</b>内置规则库无需配置即可使用；下面是<b>可选的接入方案</b>，按需启用，不影响检测主流程。<br>
+          <b>云端凭证不进前端：</b>设置里只存地址、模型名、各种 ID 和「环境变量引用名」，真实 Key / Token / ClientID 一律放后端环境变量，不会在页面回显。
+        </div>
+
+        <div class="section-block">
+          <h2>接入方案 · 多元配置</h2>
+          <p class="section-sub">点开每张卡查看字段说明与官方接口清单。</p>
+          <div id="provider-board"></div>
+        </div>
+
+        <div class="section-block">
+          <h2>规则在知识库里长什么样</h2>
+          <div id="rule-template"></div>
+        </div>
+
+        <div class="section-block">
+          <h2>其余设置 · 5 组</h2>
+          <div id="settings-groups"></div>
+        </div>
+      </section>
+
+      <div class="footer-note">
+        CrossCheck · 提示不是判决 · 规则本体不自动改写
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="assets/data.js?v=20261206b"></script>
+<script src="assets/providers.js?v=20261206b"></script>
+<script src="assets/app.js?v=20261206b"></script>
+</body>
+</html>

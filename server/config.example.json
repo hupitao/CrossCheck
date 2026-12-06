@@ -1,0 +1,63 @@
+{
+  "_说明": "复制本文件为 config.json 后修改。本文件只放非敏感配置；API Key / ClientID / App Secret 只能放环境变量。",
+  "host": "127.0.0.1",
+  "port": 8787,
+  "allowedOrigins": [
+    "*"
+  ],
+  "storage": {
+    "driver": "sqlite"
+  },
+  "sqlite": {
+    "path": "./data/crosscheck.db"
+  },
+  "rules": {
+    "source": "builtin",
+    "obsidian": {
+      "vaultPath": "",
+      "ruleGlob": "",
+      "seedFolder": "CrossCheckRules"
+    },
+    "ima": {
+      "baseUrl": "https://ima.qq.com",
+      "knowledgeBaseId": "",
+      "folderId": "",
+      "pageLimit": 50,
+      "timeoutMs": 15000,
+      "skillVersion": "1.1.10"
+    }
+  },
+  "ai": {
+    "enabled": false,
+    "provider": "deepseek",
+    "baseUrl": "",
+    "path": "",
+    "model": "",
+    "apiKeyRef": "",
+    "timeoutMs": 30000,
+    "maxTokens": 1200,
+    "temperature": 0,
+    "jsonMode": null,
+    "thinkingOff": null
+  },
+  "feishu": {
+    "baseUrl": "https://open.feishu.cn",
+    "tokenUrl": "https://accounts.feishu.cn/oauth/v3/token",
+    "appToken": "",
+    "tableId": "",
+    "fields": {
+      "id":          { "name": "记录ID",     "type": "text" },
+      "checkedAt":   { "name": "检测时间",   "type": "datetime" },
+      "scope":       { "name": "检测范围",   "type": "text" },
+      "market":      { "name": "目标市场",   "type": "text" },
+      "domain":      { "name": "内容类型",   "type": "text" },
+      "rulesUsed":   { "name": "参与规则数", "type": "number" },
+      "rulesTotal":  { "name": "规则总数",   "type": "number" },
+      "hits":        { "name": "命中规则",   "type": "text" },
+      "ruleVersion": { "name": "规则版本",   "type": "text" },
+      "textLen":     { "name": "文本字数",   "type": "number" },
+      "textExcerpt": { "name": "文本摘录",   "type": "text" },
+      "operator":    { "name": "操作人",     "type": "text" }
+    }
+  }
+}

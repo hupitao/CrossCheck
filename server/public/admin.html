@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CrossCheck 服务端管理页</title>
+<style>
+:root{--bg:#f7f8fa;--card:#fff;--line:#e4e7ec;--ink:#101828;--sub:#667085;--brand:#175cd3;--ok:#067647;--warn:#b54708;--err:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);padding:16px 24px;display:flex;justify-content:space-between;align-items:center}
+h1{font-size:18px;margin:0}h2{font-size:15px;margin:0 0 12px}
+main{max-width:980px;margin:24px auto;padding:0 16px;display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+.notice{background:#fffaeb;border:1px solid #fedf89;color:#7a2e0e;border-radius:8px;padding:10px 12px;font-size:13px}
+label{display:block;font-size:12px;color:var(--sub);margin:12px 0 4px}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid #d0d5dd;border-radius:6px;font:14px inherit;background:#fff;color:var(--ink)}
+textarea{min-height:64px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{margin-top:14px;padding:8px 16px;border:0;border-radius:6px;background:var(--brand);color:#fff;font:14px inherit;cursor:pointer}
+button.ghost{background:#fff;color:var(--brand);border:1px solid var(--brand)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.msg{margin-top:12px;padding:10px;border-radius:6px;font-size:13px;white-space:pre-wrap;word-break:break-all}
+.msg.ok{background:#ecfdf3;color:var(--ok)}.msg.err{background:#fef3f2;color:var(--err)}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top;word-break:break-all}
+th{color:var(--sub);font-weight:600}.meta{color:var(--sub);font-size:12px}
+code{background:#f2f4f7;padding:1px 5px;border-radius:4px}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;margin-left:6px}
+.pill.ok{background:#ecfdf3;color:var(--ok)}.pill.off{background:#f2f4f7;color:var(--sub)}
+.hide{display:none}
+.subcard{border:1px dashed #d0d5dd;border-radius:8px;padding:12px;margin-top:14px;background:#fcfcfd}
+.subcard h3{font-size:13px;margin:0 0 8px}
+pre.sample{background:#f2f4f7;border-radius:6px;padding:8px;font-size:11px;max-height:150px;overflow:auto;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<header><h1>CrossCheck · 服务端管理页</h1><span class="meta" id="health">未连接</span></header>
+<main>
+  <div class="notice">本页<strong>没有登录鉴权</strong>，只适合本机或内网使用，禁止直接暴露公网。密钥只能设在环境变量，不能填在本页，也不会被回显。</div>
+
+  <section class="card">
+    <h2>AI 匹配（先接 DeepSeek，火山引擎可切换）</h2>
+    <label>启用模型匹配 <span class="pill off" id="aiState">未启用</span></label>
+    <select id="aiEnabled"><option value="0">关闭 — 只跑本地明文规则（默认可用）</option><option value="1">开启 — 规则 + 待检文字发给模型匹配</option></select>
+    <div class="row">
+      <div><label>模型供应商</label><select id="aiProvider"><option value="deepseek">DeepSeek（云端）</option><option value="ark">火山方舟 / 火山引擎</option><option value="openai-compatible">OpenAI 兼容自定义网关</option></select></div>
+      <div><label>模型名（DeepSeek 官方现用 deepseek-flash / deepseek-v4-pro）</label><input id="aiModel" placeholder="deepseek-flash"></div>
+    </div>
+    <div class="row">
+      <div><label>Base URL（留空用官方默认）</label><input id="aiBaseUrl" placeholder="https://api.deepseek.com"></div>
+      <div><label>API Key 环境变量名（只填变量名，不是 Key）</label><input id="aiKeyRef" placeholder="DEEPSEEK_API_KEY"></div>
+    </div>
+    <p class="meta" id="aiCred">凭证状态：读取中</p>
+    <p class="meta" id="aiEvidence">官方依据：—</p>
+    <button id="btnAiTest" class="ghost">测试模型连通（最小请求，不落库）</button>
+    <div id="aiMsg"></div>
+  </section>
+
+  <section class="card">
+    <h2>规则知识库（三选一，IMA 与 Obsidian 平级）</h2>
+    <label>规则真源</label>
+    <select id="ruleSource">
+      <option value="builtin">内置规则库（assets/data.js，离线，默认）</option>
+      <option value="ima">IMA 知识库（云端，需凭证）</option>
+      <option value="obsidian">Obsidian 本地库（本机文件夹，需路径）</option>
+    </select>
+
+    <div id="imaBox" class="hide">
+      <div class="row">
+        <div><label>IMA 知识库 ID</label><input id="imaKbId" placeholder="从 IMA 客户端或 get_addable_knowledge_base_list 取"></div>
+        <div><label>IMA 规则文件夹 ID（留空 = 根目录）</label><input id="imaFolderId"></div>
+      </div>
+      <p class="meta" id="imaCred">IMA 凭证：读取中。ClientID / ApiKey 只能设环境变量，不能在本页填写。</p>
+    </div>
+
+    <div id="obsBox" class="hide">
+      <div class="row">
+        <div><label>Obsidian vault 路径（服务端本机路径）</label><input id="vaultPath" placeholder="D:/vaults/CrossCheck"></div>
+        <div><label>规则文件匹配（如 rules/cc_*.md，留空 = 文件名 cc_ 开头）</label><input id="ruleGlob" placeholder="rules/cc_*.md"></div>
+      </div>
+      <label>种子规则写入文件夹（ruleGlob 为空时生效；留空 = CrossCheckRules）</label>
+      <input id="seedFolder" placeholder="CrossCheckRules">
+    </div>
+
+    <div class="subcard hide" id="seedBox">
+      <h3>把 6 条内置默认规则写入所选知识库（测试用，可选）</h3>
+      <p class="meta">规则真源始终在 <code>assets/data.js</code>；这里是显式复制一份到知识库供测试。不会覆盖已有同名文件 / 笔记。预览使用<b>已保存</b>配置；要先保存请用「保存全部配置」。</p>
+      <button id="btnSeedPreview" class="ghost">预览将写入什么（不写盘）</button>
+      <button id="btnSeedWrite" class="ghost">确认写入当前知识库</button>
+      <div id="seedMsg"></div>
+    </div>
+
+    <p class="meta" id="ruleState">规则状态：读取中</p>
+    <button id="btnRuleReload" class="ghost">重新加载规则</button>
+    <button id="btnAiAllSave">保存全部配置</button>
+    <div id="ruleMsg"></div>
+  </section>
+
+  <section class="card">
+    <h2>存储配置（检测记录落库）</h2>
+    <label>存储驱动</label>
+    <select id="driver"><option value="sqlite">SQLite（本机关系型数据库，零依赖）</option><option value="feishu">飞书多维表格（员工更好理解）</option></select>
+    <div class="row">
+      <div><label>SQLite 文件路径（相对 server/）</label><input id="sqlitePath" placeholder="./data/crosscheck.db"></div>
+      <div><label>允许的来源（逗号分隔；* 表示全部）</label><input id="origins" placeholder="*"></div>
+    </div>
+    <div class="row">
+      <div><label>飞书多维表格 app_token</label><input id="appToken"></div>
+      <div><label>数据表 table_id</label><input id="tableId"></div>
+    </div>
+    <div class="row">
+      <div><label>飞书 API 根地址</label><input id="baseUrl"></div>
+      <div><label>凭证接口地址</label><input id="tokenUrl"></div>
+    </div>
+    <p class="meta" id="credStatus">凭证状态：读取中</p>
+    <button id="btnTest" class="ghost">测试存储连接（只读，不写测试数据）</button>
+    <div id="cfgMsg"></div>
+  </section>
+
+  <section class="card">
+    <h2>检测记录 <button id="btnRefresh" class="ghost" style="float:right;margin:0">刷新</button></h2>
+    <p class="meta" id="recMeta"></p>
+    <table><thead><tr><th>时间</th><th>市场 / 类型</th><th>范围</th><th>命中</th><th>规则</th><th>记录 ID</th></tr></thead><tbody id="recBody"></tbody></table>
+    <div id="recMsg"></div>
+  </section>
+</main>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  function show(id, text, ok){ var d=$(id); d.textContent=text; d.className='msg '+(ok?'ok':'err'); }
+  function clear(id){ $(id).textContent=''; $(id).className='msg'; }
+  async function api(path, opts){
+    var r = await fetch(path, Object.assign({headers:{'Content-Type':'application/json'}}, opts||{}));
+    var j = await r.json();
+    if(!r.ok || j.ok===false) throw new Error(j.error || ('HTTP '+r.status));
+    return j;
+  }
+  function syncRuleFields(){
+    var src=$('ruleSource').value;
+    $('imaBox').className=(src==='ima'?'':'hide');
+    $('obsBox').className=(src==='obsidian'?'':'hide');
+    $('seedBox').className=(src==='builtin'?'hide':'subcard');
+  }
+  function fill(c){
+    $('driver').value=c.storage.driver;
+    $('sqlitePath').value=c.sqlite.path;
+    $('origins').value=(c.allowedOrigins||[]).join(',');
+    $('appToken').value=c.feishu.appToken||'';
+    $('tableId').value=c.feishu.tableId||'';
+    $('baseUrl').value=c.feishu.baseUrl||'';
+    $('tokenUrl').value=c.feishu.tokenUrl||'';
+    $('credStatus').textContent='飞书凭证：'+(c.feishu.credentialConfigured?'已设置（环境变量）':'未设置；切到飞书会明确报错')+'｜字段映射：'+Object.keys(c.feishu.fields||{}).length+' 项';
+    var a=c.ai||{};
+    $('aiEnabled').value=a.enabled?'1':'0';
+    $('aiProvider').value=a.provider||'deepseek';
+    $('aiModel').value=a.model||'';
+    $('aiBaseUrl').value=(c.ai&&c.ai.baseUrl)||'';
+    $('aiKeyRef').value=(c.ai&&c.ai.apiKeyRef)||'';
+    $('aiState').textContent=a.enabled?'已启用':'未启用';
+    $('aiState').className='pill '+(a.enabled?'ok':'off');
+    $('aiCred').textContent='模型凭证：'+(a.credentialConfigured?'已设置（环境变量 '+a.apiKeyRef+'）':'未设置 → 匹配会自动退回明文规则并写明未生效')+'｜供应商默认模型：'+(a.model||'见输入框占位');
+    $('aiEvidence').textContent='官方依据：'+(a.evidence||'—');
+    var r=c.rules||{};
+    $('ruleSource').value=r.source||'builtin';
+    $('imaKbId').value=(r.ima&&r.ima.knowledgeBaseId)||'';
+    $('imaFolderId').value=(r.ima&&r.ima.folderId)||'';
+    $('vaultPath').value=(r.obsidian&&r.obsidian.vaultPath)||'';
+    $('ruleGlob').value=(r.obsidian&&r.obsidian.ruleGlob)||'';
+    $('seedFolder').value=(r.obsidian&&r.obsidian.seedFolder)||'CrossCheckRules';
+    $('imaCred').textContent='IMA 凭证：'+((r.ima&&r.ima.credentialConfigured)?'已设置（环境变量 IMA_OPENAPI_CLIENTID / IMA_OPENAPI_APIKEY）':'未设置；切到 IMA 会明确报错并退回内置规则')+'。密钥只能设环境变量，不能在本页填写。';
+    syncRuleFields();
+  }
+  function payload(){
+    return {
+      storage:{driver:$('driver').value},
+      sqlite:{path:$('sqlitePath').value||'./data/crosscheck.db'},
+      allowedOrigins:$('origins').value.split(/[,，\n]/).map(function(s){return s.trim();}).filter(Boolean),
+      feishu:{appToken:$('appToken').value.trim(),tableId:$('tableId').value.trim(),baseUrl:$('baseUrl').value.trim(),tokenUrl:$('tokenUrl').value.trim()},
+      ai:{
+        enabled:$('aiEnabled').value==='1',
+        provider:$('aiProvider').value,
+        model:$('aiModel').value.trim(),
+        baseUrl:$('aiBaseUrl').value.trim(),
+        apiKeyRef:$('aiKeyRef').value.trim()
+      },
+      rules:{
+        source:$('ruleSource').value,
+        ima:{knowledgeBaseId:$('imaKbId').value.trim(),folderId:$('imaFolderId').value.trim()},
+        obsidian:{vaultPath:$('vaultPath').value.trim(),ruleGlob:$('ruleGlob').value.trim(),seedFolder:$('seedFolder').value.trim()||'CrossCheckRules'}
+      }
+    };
+  }
+  async function load(){
+    try{
+      var h=await api('/api/health');
+      $('health').textContent='v'+h.version+' · '+h.driver+' · 规则 '+(h.rules?h.rules.total:'—')+' 条 · 正常';
+      $('ruleState').textContent='规则状态：'+(h.rules?(h.rules.source+' / '+h.rules.total+' 条 / '+h.rules.detail):'读取中');
+      var c=await api('/api/config'); fill(c.config); await records();
+    }catch(e){ $('health').textContent='连接失败'; show('cfgMsg',e.message,false); }
+  }
+  async function records(){
+    try{
+      var r=await api('/api/records?limit=20');
+      $('recMeta').textContent='共 '+(r.total===null?'—':r.total)+' 条，显示 '+r.items.length+' 条';
+      var b=$('recBody'); b.textContent='';
+      r.items.forEach(function(it){
+        var tr=document.createElement('tr');
+        [it.checkedAt, (it.market||'—')+' / '+(it.domain||'—'), it.scope||'—',
+         (it.hits||[]).map(function(x){return x.id||x.ruleId||'命中';}).join('、')||'无',
+         (it.rulesUsed||0)+'/'+(it.rulesTotal||0), it.id].forEach(function(v){
+          var td=document.createElement('td'); td.textContent=String(v); tr.appendChild(td);
+        });
+        b.appendChild(tr);
+      });
+      if(!r.items.length){ var td=document.createElement('td'); td.colSpan=6; td.textContent='还没有记录。插件启用服务端同步后，检测记录会出现在这里。'; var tr=document.createElement('tr'); tr.appendChild(td); b.appendChild(tr); }
+      clear('recMsg');
+    }catch(e){ show('recMsg',e.message,false); }
+  }
+  $('btnTest').onclick=async function(){
+    clear('cfgMsg'); this.disabled=true;
+    try{ await api('/api/config',{method:'POST',body:JSON.stringify(payload())});
+         var r=await api('/api/storage/test',{method:'POST',body:'{}'});
+         show('cfgMsg','连接成功：'+r.detail+(r.latencyMs?'（'+r.latencyMs+'ms）':''),true);
+    }catch(e){ show('cfgMsg','连接失败：'+e.message,false); }
+    this.disabled=false;
+  };
+  $('btnAiTest').onclick=async function(){
+    clear('aiMsg'); this.disabled=true;
+    try{ await api('/api/config',{method:'POST',body:JSON.stringify(payload())});
+         var r=await api('/api/ai/test',{method:'POST',body:'{}'});
+         show('aiMsg','模型连通：'+r.provider+' / '+r.model+' → '+r.preview,true);
+    }catch(e){ show('aiMsg','模型未生效：'+e.message+'（检测会自动退回明文规则）',false); }
+    this.disabled=false;
+  };
+  $('btnRuleReload').onclick=async function(){
+    clear('ruleMsg'); this.disabled=true;
+    try{ await api('/api/config',{method:'POST',body:JSON.stringify(payload())});
+         var r=await api('/api/rules/reload',{method:'POST',body:'{}'});
+         show('ruleMsg','规则已重载：'+r.rules.detail+(r.rules.invalid.length?'｜待补全 '+r.rules.invalid.length+' 条':''),true);
+         await load();
+    }catch(e){ show('ruleMsg','规则加载失败：'+e.message+'（已退回内置规则）',false); }
+    this.disabled=false;
+  };
+  $('ruleSource').onchange=syncRuleFields;
+  $('btnSeedPreview').onclick=async function(){
+    clear('seedMsg'); this.disabled=true;
+    try{
+      var r=await api('/api/rules/seed',{method:'POST',body:JSON.stringify({dryRun:true,confirm:false})});
+      var p=r.preview;
+      var text='预览（未写入）：'+p.source+' · '+p.count+' 条\n目标：'+p.target+'\n规则：'+p.rules.map(function(x){return x.id;}).join('、')+'\n\n样例文档：\n'+p.sample+'\n注意：\n- '+p.warnings.join('\n- ');
+      show('seedMsg',text,true);
+    }catch(e){ show('seedMsg','预览失败：'+e.message,false); }
+    this.disabled=false;
+  };
+  $('btnSeedWrite').onclick=async function(){
+    clear('seedMsg'); this.disabled=true;
+    var src=$('ruleSource').value;
+    if(src==='builtin'){ show('seedMsg','内置规则库无需写入；请先选 IMA 或 Obsidian。',false); this.disabled=false; return; }
+    if(!window.confirm('确认把 6 条内置默认规则写入当前所选知识库？不会覆盖已有文件 / 笔记。')){ this.disabled=false; return; }
+    try{
+      await api('/api/config',{method:'POST',body:JSON.stringify(payload())});
+      var r=await api('/api/rules/seed',{method:'POST',body:JSON.stringify({dryRun:false,confirm:true})});
+      var text='写入完成：成功 '+r.written.length+' 条，跳过 '+r.skipped.length+' 条，失败 '+r.failed.length+' 条。\n目标：'+r.target+'\n重载后规则：'+(r.rules?r.rules.source+' / '+r.rules.total+' 条 / '+r.rules.detail:'未知')+'\n注意：\n- '+r.warnings.join('\n- ');
+      show('seedMsg',text,r.failed.length===0);
+      await load();
+    }catch(e){ show('seedMsg','写入失败：'+e.message,false); }
+    this.disabled=false;
+  };
+  $('btnAiAllSave').onclick=async function(){
+    clear('cfgMsg'); clear('aiMsg'); clear('ruleMsg');
+    try{ var r=await api('/api/config',{method:'POST',body:JSON.stringify(payload())});
+         show('cfgMsg','已保存到 '+r.savedTo+'。只保存非敏感配置；密钥需设环境变量并重启服务。',true);
+         await load();
+    }catch(e){ show('cfgMsg','保存失败：'+e.message,false); }
+  };
+  $('btnRefresh').onclick=records;
+  load();
+})();
+</script>
+</body>
+</html>

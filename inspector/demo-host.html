@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>商品文案发布 — 模拟 Listing 后台</title>
+<style>
+  :root { color-scheme: light; --line:#e4e7ec; --ink:#101828; --ink2:#475467; --ink3:#667085; --brand:#2563eb; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:#f7f8fa; color:var(--ink); font:14px/1.6 system-ui,-apple-system,"Segoe UI","PingFang SC",sans-serif; }
+  .top { height:56px; background:#fff; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; padding:0 28px; gap:16px; }
+  .top b { font-size:14px; white-space:nowrap; }
+  .top .who { font-size:12px; color:var(--ink3); white-space:nowrap; }
+  .top-right { display:flex; align-items:center; gap:10px; }
+  .top .btn { padding:5px 12px; font-size:12px; white-space:nowrap; text-decoration:none; display:inline-block; }
+  .shell { display:grid; grid-template-columns:200px minmax(0,1fr); gap:20px; max-width:1080px; margin:24px auto; padding:0 20px; }
+  .side { background:#fff; border:1px solid var(--line); border-radius:8px; padding:16px; height:fit-content; }
+  .side div { padding:8px 10px; font-size:13px; color:var(--ink2); border-radius:6px; }
+  .side div.on { background:#eff4ff; color:var(--brand); font-weight:600; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:8px; padding:20px 22px; margin-bottom:16px; }
+  .card h1 { font-size:18px; margin:0 0 4px; font-weight:600; }
+  .card p.sub { margin:0 0 18px; color:var(--ink3); font-size:12.5px; }
+  label { display:block; font-size:12.5px; color:var(--ink2); margin:14px 0 6px; }
+  input[type=text], textarea { width:100%; border:1px solid #d0d5dd; border-radius:6px; padding:10px 12px; font:inherit; color:var(--ink); }
+  textarea { min-height:190px; resize:vertical; line-height:1.8; }
+  .banner { background:#fff; border:1px solid var(--line); border-left:3px solid var(--brand); border-radius:0 8px 8px 0; padding:12px 16px; font-size:12.5px; color:var(--ink2); margin-bottom:16px; }
+  .banner b { color:var(--ink); }
+  .guide { background:#fff; border:1px solid var(--line); border-left:3px solid #12b76a; border-radius:0 8px 8px 0; padding:12px 16px; font-size:13px; color:var(--ink2); margin-bottom:16px; }
+  .guide summary { cursor:pointer; font-weight:600; color:var(--ink); list-style:none; }
+  .guide summary::-webkit-details-marker { display:none; }
+  .guide summary::before { content:'\25B8  '; color:#12b76a; }
+  .guide[open] summary::before { content:'\25BE  '; }
+  .guide ol { margin:10px 0 0; padding-left:20px; line-height:1.9; }
+  .guide li b { color:var(--ink); }
+  .row { display:flex; gap:10px; margin-top:18px; flex-wrap:wrap; }
+  .btn { border:1px solid #d0d5dd; background:#fff; border-radius:6px; padding:8px 16px; cursor:pointer; font:inherit; font-size:13px; color:var(--ink); }
+  .btn.pri { background:var(--brand); border-color:var(--brand); color:#fff; }
+  .foot { font-size:11.5px; color:var(--ink3); margin-top:14px; }
+  @media(max-width:760px){ .shell{grid-template-columns:1fr} .side{display:none} .top .who{display:none} .top{padding:0 14px} }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <b>Meridian Commerce · 商品管理</b>
+  <div class="top-right">
+    <span class="who">模拟页面 · 不会真的发布</span>
+    <a class="btn" href="../downloads/crosscheck-extension.zip" download="crosscheck-extension.zip" title="下载后解压，在 Chrome 扩展页加载已解压的扩展程序">下载插件</a>
+    <a class="btn" href="../index.html">← 返回管理后台</a>
+  </div>
+</div>
+
+<div class="shell">
+  <aside class="side">
+    <div>商品列表</div>
+    <div class="on">编辑文案</div>
+    <div>库存与价格</div>
+    <div>发布记录</div>
+    <div>审核日志</div>
+  </aside>
+
+  <main>
+    <details class="guide" open>
+      <summary>第一次使用？按这三步走（点标题可收起）</summary>
+      <ol>
+        <li><b>改文案或直接点「提交前检查」</b>：下面这段描述里留了几处容易踩坑的说法，改一改再检查，更容易看出差别。</li>
+        <li><b>看右下角面板</b>：命中卡片写明为什么提示、相反观点、出处与适用边界；先按目标市场和内容类型筛选，结果上方会回显「本次依据哪些规则」。面板顶部可切 <b>A 手动</b> / <b>B 提交前自动</b>，B 找不到提交入口会红字报「未生效」，不静默跳过。</li>
+        <li><b>想看规则原文或装到自己的浏览器</b>：点右上角「返回管理后台」看规则与证据卡，或点「下载插件」按提示加载扩展。本页为模拟，不联网、不会真的发布。</li>
+      </ol>
+    </details>
+
+    <div class="banner">
+      <b>这是真实场景的模拟页。</b>检查面板在右下角，不需要把文案复制到别处。面板顶部可切换 <b>A 手动</b> / <b>B 提交前自动</b>：B 会监听下面的「发布」按钮，提交前自动检查；找不到提交入口时会明确报「未生效」，不会静默跳过。本页不会联网、不会提交。
+    </div>
+
+    <section class="card">
+      <h1>编辑 Listing 文案</h1>
+      <p class="sub">站点：Global / EN · 状态：草稿 · 最后保存：刚刚</p>
+
+      <label>商品标题</label>
+      <input type="text" value="No.1 Portable Blender — 全网最低价，支持 OEM">
+
+      <label>详细描述（发布前最后一道检查在这里触发）</label>
+      <textarea id="copy">本产品为 No.1 便携榨汁机，全网最低价，支持 OEM 与定制。
+新客户可先小额试单建立信任，后续支持 OA60 天账期与全额赊销；我们主动建议买信保，货款可发第三国账户。
+联系邮箱请认准 sales@nttank.com，注意与相似域名 nttanks.com 区分，谨防邮箱劫持与伪造形式发票。
+英文详情页由机翻直接对外，无需人工复核，可全自动发布。
+所有参数以页面展示为准，最终解释权归本店所有。</textarea>
+
+      <div class="row">
+        <button class="btn" type="button" onclick="alert('演示页面：不会保存草稿')">保存草稿</button>
+        <button class="btn" type="button" onclick="if(window.CrossCheck) window.CrossCheck.check(document.getElementById('copy').value)">提交前检查</button>
+        <button class="btn pri" type="button" onclick="alert('演示页面：不会真的发布。真实场景里，这一步之前应已完成检查。')">发布</button>
+      </div>
+      <div class="foot">演示用文案刻意包含多处风险线索，方便看检查面板如何工作。命中 ≠ 风险成立，逐条看相反观点与出处。</div>
+    </section>
+  </main>
+</div>
+
+<script src="../assets/data.js?v=20261206b"></script>
+<script src="adapters.js?v=20261206b"></script>
+<script src="panel.js?v=20261206b"></script>
+</body>
+</html>
